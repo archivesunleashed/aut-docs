@@ -33,7 +33,7 @@ installed. On Linux, this might be
 
 ## Python
 
-The Toolkit requires Python 3.7.3+.
+The Toolkit requires Python 3.8+.
 
 If you would like to use the Archives Unleashed Toolkit with PySpark and
 Jupyter Notebooks, you'll need to have a modern version of Python installed.
@@ -44,12 +44,12 @@ it doesn't, you can install either with `conda install` or `pip install`.
 
 ## Apache Spark
 
-The Toolkit requires Apache Spark 3.0.0+.
+The Toolkit requires Apache Spark 3.5.x (built for Hadoop 3).
 
 Download and extract [Apache Spark](https://spark.apache.org) to a location of
 your choice.
 
 ```bash
-curl -L "https://archive.apache.org/dist/spark/spark-3.0.0/spark-3.0.0-bin-hadoop2.7.tgz" > spark-3.0.0-bin-hadoop2.7.tgz
-tar -xvf spark-3.0.0-bin-hadoop2.7.tgz
+curl -L "https://archive.apache.org/dist/spark/spark-3.5.9/spark-3.5.9-bin-hadoop3.tgz" > spark-3.5.9-bin-hadoop3.tgz
+tar -xvf spark-3.5.9-bin-hadoop3.tgz
 ```
