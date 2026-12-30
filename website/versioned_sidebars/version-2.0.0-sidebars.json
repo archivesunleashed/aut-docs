@@ -1,0 +1,35 @@
+{
+  "version-2.0.0-docs": {
+    "Home": [
+      "version-2.0.0-home"
+    ],
+    "Getting Started": [
+      "version-2.0.0-dependencies",
+      "version-2.0.0-usage",
+      "version-2.0.0-aut-at-scale",
+      "version-2.0.0-dataframe-schemas",
+      "version-2.0.0-toolkit-walkthrough"
+    ],
+    "Generating Results": [
+      "version-2.0.0-collection-analysis",
+      "version-2.0.0-text-analysis",
+      "version-2.0.0-link-analysis",
+      "version-2.0.0-binary-analysis",
+      "version-2.0.0-text-files-analysis"
+    ],
+    "Filtering Results": [
+      "version-2.0.0-filters-rdd",
+      "version-2.0.0-filters-df"
+    ],
+    "Standard Derivatives": [
+      "version-2.0.0-aut-spark-submit-app",
+      "version-2.0.0-auk-derivatives",
+      "version-2.0.0-extract-binary-info",
+      "version-2.0.0-extract-binary"
+    ],
+    "What to Do with Results": [
+      "version-2.0.0-df-results",
+      "version-2.0.0-rdd-results"
+    ]
+  }
+}
