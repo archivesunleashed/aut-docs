@@ -24,6 +24,31 @@ Additional flags include:
   before writing results. This is useful to combine all the results into a
   single file.
 
+## Reading from and Writing to HDFS or S3
+
+`--input` and `--output` can be on any filesystem Hadoop can reach, such as
+`hdfs://` or `s3a://`. Quote paths with a wildcard in them, so the Toolkit
+expands the wildcard on that filesystem, not your shell on your local disk.
+
+For `s3a://`, add Hadoop's S3A connector with `--packages`, and pass your
+credentials as `spark.hadoop.` options (see
+[Reading and Writing Data in S3](aut-at-scale.md#reading-and-writing-data-in-s3)
+for which version to use, and for S3-compatible endpoints):
+
+```shell
+spark-submit --class io.archivesunleashed.app.CommandLineAppRunner \
+  --packages org.apache.hadoop:hadoop-aws:3.3.4 \
+  --conf spark.hadoop.fs.s3a.access.key=<my-access-key> \
+  --conf spark.hadoop.fs.s3a.secret.key=<my-secret-key> \
+  path/to/aut-fatjar.jar \
+  --extractor DomainFrequencyExtractor \
+  --input "s3a://<my-bucket>/warcs/*.gz" \
+  --output s3a://<my-derivatives-bucket>/domains
+```
+
+`--input` can also be an `s3://` path, read with the Toolkit's built-in S3
+client, but `--output` can't: write to S3 with an `s3a://` path.
+
 ## Audio Information
 
 This extractor outputs a directory of files, or a single file with the
