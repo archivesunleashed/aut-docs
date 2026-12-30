@@ -66,8 +66,11 @@
 processor files, spreadsheet files, and presentation program files to a CSV
 file, or into the <a href="https://parquet.apache.org/">Apache Parquet</a> format
 to <a href="/docs/next/df-results">work with later</a>?</p>
-<p>You can also read and write to Amazon S3 by supplying your AWS credentials, and
-using <code>s3a</code>.</p>
+<p>You can also read from and write to Amazon S3, or an S3-compatible store, by
+supplying your credentials and using <code>s3a://</code> paths. Start Spark with
+<code>--packages org.apache.hadoop:hadoop-aws:3.3.4</code>. See
+<a href="/docs/next/aut-at-scale#reading-and-writing-data-in-s3">Reading and Writing Data in S3</a>
+for the details.</p>
 <h2><a class="anchor" aria-hidden="true" id="scala-rdd"></a><a href="#scala-rdd" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Scala RDD</h2>
 <p><strong>Will not be implemented.</strong></p>
 <h2><a class="anchor" aria-hidden="true" id="scala-df"></a><a href="#scala-df" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Scala DF</h2>
@@ -79,6 +82,11 @@ sc.setLogLevel(<span class="hljs-string">"INFO"</span>)
 <span class="hljs-comment">// Local web archive collection.</span>
 <span class="hljs-keyword">val</span> warcs = <span class="hljs-type">RecordLoader</span>.loadArchives(<span class="hljs-string">"/local/path/to/warcs"</span>, sc)
 
+<span class="hljs-comment">// Or, an S3 hosted web archive collection.</span>
+<span class="hljs-comment">// sc.hadoopConfiguration.set("fs.s3a.access.key", "&lt;my-access-key&gt;")</span>
+<span class="hljs-comment">// sc.hadoopConfiguration.set("fs.s3a.secret.key", "&lt;my-secret-key&gt;")</span>
+<span class="hljs-comment">// val warcs = RecordLoader.loadArchives("s3a://&lt;my-bucket&gt;/*.gz", sc)</span>
+
 <span class="hljs-comment">// Choose your format: CSV or Parquet.</span>
 
 <span class="hljs-comment">// For CSV:</span>
@@ -86,6 +94,9 @@ sc.setLogLevel(<span class="hljs-string">"INFO"</span>)
 
 <span class="hljs-comment">// For Parquet:</span>
 <span class="hljs-comment">// .write.parquet("/path/to/derivatives/parquet/pages/")</span>
+
+<span class="hljs-comment">// Either can be written to S3 too:</span>
+<span class="hljs-comment">// .write.parquet("s3a://&lt;my-derivatives-bucket&gt;/parquet/pages/")</span>
 
 <span class="hljs-comment">// Audio Files.</span>
 warcs.audio()
@@ -153,6 +164,12 @@ sys.exit
 <span class="hljs-comment"># Web archive collection (dataset).</span>
 warcs = WebArchive(sc, sqlContext, <span class="hljs-string">"/path/to/aut-resources-master/Sample-Data/*gz"</span>)
 
+<span class="hljs-comment"># Or, an S3 hosted web archive collection.</span>
+<span class="hljs-comment"># hadoop_conf = sc._jsc.hadoopConfiguration()</span>
+<span class="hljs-comment"># hadoop_conf.set("fs.s3a.access.key", "&lt;my-access-key&gt;")</span>
+<span class="hljs-comment"># hadoop_conf.set("fs.s3a.secret.key", "&lt;my-secret-key&gt;")</span>
+<span class="hljs-comment"># warcs = WebArchive(sc, sqlContext, "s3a://&lt;my-bucket&gt;/*.gz")</span>
+
 <span class="hljs-comment"># Choose your format: CSV or Parquet.</span>
 
 <span class="hljs-comment"># For CSV:</span>
@@ -161,6 +178,9 @@ warcs = WebArchive(sc, sqlContext, <span class="hljs-string">"/path/to/aut-resou
 
 <span class="hljs-comment"># For Parquet:</span>
 <span class="hljs-comment"># .write.parquet("/path/to/derivatives/parquet/pages/")</span>
+
+<span class="hljs-comment"># Either can be written to S3 too:</span>
+<span class="hljs-comment"># .write.parquet("s3a://&lt;my-derivatives-bucket&gt;/parquet/pages/")</span>
 
 <span class="hljs-comment"># Audio Files.</span>
 warcs.audio() \

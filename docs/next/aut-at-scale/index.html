@@ -76,7 +76,7 @@ Space.&quot;</p>
 <p>You can add a
 <a href="https://spark.apache.org/docs/latest/configuration.html">configuration</a> option
 for adjusting available memory like so:</p>
-<pre><code class="hljs css language-shell">spark-shell --driver-memory 4G --jars /path/to/aut-1.2.0-fatjar.jar
+<pre><code class="hljs css language-shell">spark-shell --driver-memory 4G --jars /path/to/aut-2.0.0-fatjar.jar
 </code></pre>
 <p>In the above case, you give Apache Spark 4 GB of memory to execute the program.</p>
 <p>In some other cases, despite giving AUT sufficient memory, you may still
@@ -87,13 +87,154 @@ number of cores in your machine.</p>
 <p>On a 16-core machine, you may want to drop to 12 cores if you are having memory
 issues. This will increase stability but decrease performance a bit.</p>
 <p>You can do so like this (the example is using 12 threads on a 16-core machine):</p>
-<pre><code class="hljs css language-shell">spark-shell --master local[12] --driver-memory 4G --jars /path/to/aut-1.2.0-fatjar.jar
+<pre><code class="hljs css language-shell">spark-shell --master local[12] --driver-memory 4G --jars /path/to/aut-2.0.0-fatjar.jar
 </code></pre>
 <p>If you continue to have errors, look at your output and logs. They will usually
 point you in the right direction. For instance, you may also need to increase
 the network timeout value. Once in a while, AUT might get stuck on an odd
 record and take longer than normal to process it. The <code>--conf spark.network.timeout=10000000</code> will ensure that AUT continues to work on
 material, although it may take a while to process. This command then works:</p>
-<pre><code class="hljs css language-shell">spark-shell --master local[12] --driver-memory 90G --conf spark.network.timeout=10000000 --jars /path/to/aut-1.2.0-fatjar.jar
+<pre><code class="hljs css language-shell">spark-shell --master local[12] --driver-memory 90G --conf spark.network.timeout=10000000 --jars /path/to/aut-2.0.0-fatjar.jar
 </code></pre>
-</span></div></article></div><div class="docs-prevnext"><a class="docs-prev button" href="/docs/next/usage"><span class="arrow-prev">← </span><span>Usage</span></a><a class="docs-next button" href="/docs/next/dataframe-schemas"><span class="function-name-prevnext">DataFrame Schemas</span><span class="arrow-next"> →</span></a></div></div></div><nav class="onPageNav"><ul class="toc-headings"><li><a href="#a-note-on-memory-and-cores">A Note on Memory and Cores</a></li></ul></nav></div><footer class="nav-footer" id="footer"><section class="sitemap"><a href="/" class="nav-home"><img src="/img/favicon.ico" alt="Archives Unleashed Toolkit" width="66" height="58"/></a><div><h5>Docs</h5><a href="/docs/dependencies">Getting Started</a><a href="/docs/collection-analysis">Generating Results</a><a href="/docs/filters-rdd">Filtering Results</a><a href="/docs/aut-spark-submit-app">Standard Derivatives</a><a href="/docs/df-results">What to Do with Results</a></div><div><h5>Community</h5><a href="https://archivesunleashed.org/get-involved/#newsletter-subscription" target="_blank">Newsletter</a><a href="http://slack.archivesunleashed.org/">Slack</a><a href="https://archivesunleashed.org/events/">Events</a><a href="https://zenodo.org/communities/wahr/">Datasets</a></div><div><h5>More</h5><a href="https://news.archivesunleashed.org/">Project News</a><a href="https://github.com/archivesunleashed/aut">GitHub</a><a href="https://twitter.com/unleasharchives" target="_blank">Twitter</a><a href="https://www.youtube.com/channel/UC4Sq0Xi6UWhYK2VbmAzFhAw" target="_blank">YouTube</a></div></section><section class="sitemap"><img alt="Andrew W. Mellon Foundation" class="footer_img" src="/img/mellon.svg"/><img alt="University of Waterloo" class="footer_img" src="/img/waterloo.png"/><img alt="York University" class="footer_img" src="/img/york.png"/></section><section class="copyright">CC BY 2.0 2026 Archives Unleashed Project</section></footer></div></body></html>
+<h2><a class="anchor" aria-hidden="true" id="very-large-records"></a><a href="#very-large-records" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Very Large Records</h2>
+<p>A single very large record (for example, a multi-gigabyte video) used to fail a
+whole job with an <code>OutOfMemoryError</code>, no matter how much memory Apache Spark
+had. Now, by default, the Toolkit skips any record whose payload is larger than
+512 MiB and logs a warning, and the rest of the job carries on.</p>
+<p>You can change the limit, in bytes, with the <code>aut.maxBinaryBytes</code> Java system
+property. It is read on the executors, so set it for both the driver and the
+executors. This example raises the limit to 1 GiB:</p>
+<pre><code class="hljs css language-shell">spark-shell --driver-memory 8G --driver-java-options "-Daut.maxBinaryBytes=1073741824" --conf spark.executor.extraJavaOptions=-Daut.maxBinaryBytes=1073741824 --jars /path/to/aut-2.0.0-fatjar.jar
+</code></pre>
+<p>A Java byte array can't hold much more than 2 GiB, so records larger than that
+can't be read, whatever the limit is set to.</p>
+<h2><a class="anchor" aria-hidden="true" id="reading-and-writing-data-in-s3"></a><a href="#reading-and-writing-data-in-s3" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Reading and Writing Data in S3</h2>
+<p>The Toolkit can read web archives from, and write derivatives to, Amazon S3 and
+S3-compatible object stores such as Ceph, MinIO, or SeaweedFS. There are two
+ways to do it:</p>
+<ul>
+<li><strong><code>s3a://</code> paths</strong>, using Hadoop's S3A connector. This is the most complete
+option: it reads and writes, works with Apache Spark's own readers and writers
+(<code>.write.parquet(...)</code>, <code>.write.csv(...)</code>), and handles every AWS region. Use
+it for Amazon S3.</li>
+<li><strong><code>s3://</code> paths</strong>, using the S3 client built into the Toolkit. It only reads
+web archives, but needs no extra packages, so it's a quick way to load a
+collection from an S3-compatible store.</li>
+</ul>
+<h3><a class="anchor" aria-hidden="true" id="s3a-paths"></a><a href="#s3a-paths" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>s3a:// paths</h3>
+<p>Hadoop's S3A connector isn't bundled with the Toolkit or with Apache Spark, so
+add it with <code>--packages</code> when you start Spark. Its version must match the
+version of Hadoop your Spark runs on. Spark 3.5 uses Hadoop 3.3.4:</p>
+<pre><code class="hljs css language-shell">spark-shell --jars /path/to/aut-2.0.0-fatjar.jar --packages org.apache.hadoop:hadoop-aws:3.3.4
+</code></pre>
+<p>If you're not sure which Hadoop version your Spark uses, run this in
+<code>spark-shell</code>:</p>
+<pre><code class="hljs css language-scala">org.apache.hadoop.util.<span class="hljs-type">VersionInfo</span>.getVersion
+</code></pre>
+<p>Then provide your AWS access key and secret key, and use <code>s3a://</code> paths. This
+example finds the top ten domains in a collection stored in S3:</p>
+<pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> io.archivesunleashed._
+<span class="hljs-keyword">import</span> io.archivesunleashed.matchbox._
+
+sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.access.key"</span>, <span class="hljs-string">"&lt;my-access-key&gt;"</span>)
+sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.secret.key"</span>, <span class="hljs-string">"&lt;my-secret-key&gt;"</span>)
+
+<span class="hljs-type">RecordLoader</span>.loadArchives(<span class="hljs-string">"s3a://&lt;my-bucket&gt;/*.gz"</span>, sc)
+  .keepValidPages()
+  .map(r =&gt; <span class="hljs-type">ExtractDomain</span>(r.getUrl))
+  .countItems()
+  .take(<span class="hljs-number">10</span>)
+</code></pre>
+<p>Derivatives can be written straight back to S3:</p>
+<pre><code class="hljs css language-scala"><span class="hljs-type">RecordLoader</span>.loadArchives(<span class="hljs-string">"s3a://&lt;my-bucket&gt;/*.gz"</span>, sc)
+  .webpages()
+  .write
+  .parquet(<span class="hljs-string">"s3a://&lt;my-derivatives-bucket&gt;/parquet/webpages"</span>)
+</code></pre>
+<p>If you leave out the keys, S3A looks for credentials in the usual AWS places,
+such as the <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> environment
+variables, or an EC2 instance profile.</p>
+<p>In PySpark, start <code>pyspark</code> with the same <code>--packages</code> option, and set the keys
+on the Hadoop configuration:</p>
+<pre><code class="hljs css language-python"><span class="hljs-keyword">from</span> aut <span class="hljs-keyword">import</span> *
+
+hadoop_conf = sc._jsc.hadoopConfiguration()
+hadoop_conf.set(<span class="hljs-string">"fs.s3a.access.key"</span>, <span class="hljs-string">"&lt;my-access-key&gt;"</span>)
+hadoop_conf.set(<span class="hljs-string">"fs.s3a.secret.key"</span>, <span class="hljs-string">"&lt;my-secret-key&gt;"</span>)
+
+warcs = WebArchive(sc, sqlContext, <span class="hljs-string">"s3a://&lt;my-bucket&gt;/*.gz"</span>)
+
+warcs.webpages() \
+  .write \
+  .parquet(<span class="hljs-string">"s3a://&lt;my-derivatives-bucket&gt;/parquet/webpages"</span>)
+</code></pre>
+<p>You can also set any of these options when you start Spark, instead of in the
+shell. Spark passes every <code>spark.hadoop.</code> option on to the Hadoop
+configuration:</p>
+<pre><code class="hljs css language-shell">spark-shell --jars /path/to/aut-2.0.0-fatjar.jar \
+  --packages org.apache.hadoop:hadoop-aws:3.3.4 \
+  --conf spark.hadoop.fs.s3a.access.key=&lt;my-access-key&gt; \
+  --conf spark.hadoop.fs.s3a.secret.key=&lt;my-secret-key&gt;
+</code></pre>
+<p>The <a href="/docs/next/aut-spark-submit-app#reading-from-and-writing-to-hdfs-or-s3"><code>spark-submit</code> extraction jobs</a>
+take <code>--conf</code> options the same way, and can read from and write to <code>s3a://</code>
+paths.</p>
+<h4><a class="anchor" aria-hidden="true" id="s3-compatible-endpoints"></a><a href="#s3-compatible-endpoints" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>S3-compatible endpoints</h4>
+<p>For an S3-compatible store, also give S3A the store's endpoint, and turn on
+path-style access, which most of these stores need:</p>
+<pre><code class="hljs css language-scala">sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.access.key"</span>, <span class="hljs-string">"&lt;my-access-key&gt;"</span>)
+sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.secret.key"</span>, <span class="hljs-string">"&lt;my-secret-key&gt;"</span>)
+sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.endpoint"</span>, <span class="hljs-string">"https://&lt;my-end-point&gt;"</span>)
+sc.hadoopConfiguration.set(<span class="hljs-string">"fs.s3a.path.style.access"</span>, <span class="hljs-string">"true"</span>)
+
+<span class="hljs-type">RecordLoader</span>.loadArchives(<span class="hljs-string">"s3a://&lt;my-bucket&gt;/*.gz"</span>, sc)
+</code></pre>
+<h3><a class="anchor" aria-hidden="true" id="s3-paths"></a><a href="#s3-paths" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>s3:// paths</h3>
+<p>The Toolkit's built-in S3 client reads <code>s3://</code> paths. It is configured with
+three environment variables, set before you start Spark:</p>
+<pre><code class="hljs css language-shell">export S3_ENDPOINT=https://&lt;my-end-point&gt;
+export AWS_ACCESS_KEY_ID=&lt;my-access-key&gt;
+export AWS_SECRET_ACCESS_KEY=&lt;my-secret-key&gt;
+
+spark-shell --jars /path/to/aut-2.0.0-fatjar.jar
+</code></pre>
+<p>Then load web archives with <code>s3://</code> paths, in Scala or Python:</p>
+<pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> io.archivesunleashed._
+
+<span class="hljs-type">RecordLoader</span>.loadArchives(<span class="hljs-string">"s3://&lt;my-bucket&gt;/collection/"</span>, sc).webpages()
+</code></pre>
+<p>A few things to keep in mind:</p>
+<ul>
+<li>The variables only need to be set where the Spark driver runs. The Toolkit
+passes the endpoint and keys on to the executors itself.</li>
+<li>The client signs its requests for the <code>us-east-1</code> region. For Amazon S3
+buckets in any other region, use <code>s3a://</code> paths.</li>
+<li>To write derivatives, use <code>s3a://</code> paths, or a local or HDFS path. The
+built-in client is only used for loading web archives.</li>
+</ul>
+<h3><a class="anchor" aria-hidden="true" id="directories"></a><a href="#directories" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Directories</h3>
+<p>Loading a directory works differently for the two kinds of paths:</p>
+<ul>
+<li>An <code>s3a://</code> directory, like a local or HDFS directory, loads only the files
+directly in it. Use a glob such as <code>s3a://&lt;my-bucket&gt;/collection/*.gz</code> to pick
+files, or <code>s3a://&lt;my-bucket&gt;/collection/*/*.gz</code> to go one level down.</li>
+<li>An <code>s3://</code> directory also loads every file in its subdirectories.</li>
+</ul>
+<h3><a class="anchor" aria-hidden="true" id="troubleshooting-s3"></a><a href="#troubleshooting-s3" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Troubleshooting S3</h3>
+<p><code>java.lang.ClassNotFoundException: Class org.apache.hadoop.fs.s3a.S3AFileSystem not found</code> means the S3A connector isn't loaded. Start Spark with
+<code>--packages org.apache.hadoop:hadoop-aws:3.3.4</code>.</p>
+<p>A <code>NoSuchMethodError</code> or <code>NoClassDefFoundError</code> mentioning <code>org.apache.hadoop</code>
+usually means the <code>hadoop-aws</code> version doesn't match your Spark's Hadoop
+version. Check it with <code>org.apache.hadoop.util.VersionInfo.getVersion</code>, and use
+that version in <code>--packages</code>.</p>
+<p><code>Reading s3://... needs the S3_ENDPOINT, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment variables</code> means you used an <code>s3://</code> path
+without setting them up. Set the variables before starting Spark, or use an
+<code>s3a://</code> path instead.</p>
+<p>If a large job stalls with an error like this:</p>
+<pre><code class="hljs css language-shell">INFO AmazonHttpClient: Unable to execute HTTP request: Timeout waiting for connection from pool
+org.apache.http.conn.ConnectionPoolTimeoutException: Timeout waiting for connection from pool
+</code></pre>
+<p>S3A has run out of connections. Raise the limit:</p>
+<pre><code class="hljs css language-scala">sc.hadoopConfiguration.setInt(<span class="hljs-string">"fs.s3a.connection.maximum"</span>, <span class="hljs-number">200</span>)
+</code></pre>
+</span></div></article></div><div class="docs-prevnext"><a class="docs-prev button" href="/docs/next/usage"><span class="arrow-prev">← </span><span>Usage</span></a><a class="docs-next button" href="/docs/next/dataframe-schemas"><span class="function-name-prevnext">DataFrame Schemas</span><span class="arrow-next"> →</span></a></div></div></div><nav class="onPageNav"><ul class="toc-headings"><li><a href="#a-note-on-memory-and-cores">A Note on Memory and Cores</a></li><li><a href="#very-large-records">Very Large Records</a></li><li><a href="#reading-and-writing-data-in-s3">Reading and Writing Data in S3</a><ul class="toc-headings"><li><a href="#s3a-paths">s3a:// paths</a></li><li><a href="#s3-paths">s3:// paths</a></li><li><a href="#directories">Directories</a></li><li><a href="#troubleshooting-s3">Troubleshooting S3</a></li></ul></li></ul></nav></div><footer class="nav-footer" id="footer"><section class="sitemap"><a href="/" class="nav-home"><img src="/img/favicon.ico" alt="Archives Unleashed Toolkit" width="66" height="58"/></a><div><h5>Docs</h5><a href="/docs/dependencies">Getting Started</a><a href="/docs/collection-analysis">Generating Results</a><a href="/docs/filters-rdd">Filtering Results</a><a href="/docs/aut-spark-submit-app">Standard Derivatives</a><a href="/docs/df-results">What to Do with Results</a></div><div><h5>Community</h5><a href="https://archivesunleashed.org/get-involved/#newsletter-subscription" target="_blank">Newsletter</a><a href="http://slack.archivesunleashed.org/">Slack</a><a href="https://archivesunleashed.org/events/">Events</a><a href="https://zenodo.org/communities/wahr/">Datasets</a></div><div><h5>More</h5><a href="https://news.archivesunleashed.org/">Project News</a><a href="https://github.com/archivesunleashed/aut">GitHub</a><a href="https://twitter.com/unleasharchives" target="_blank">Twitter</a><a href="https://www.youtube.com/channel/UC4Sq0Xi6UWhYK2VbmAzFhAw" target="_blank">YouTube</a></div></section><section class="sitemap"><img alt="Andrew W. Mellon Foundation" class="footer_img" src="/img/mellon.svg"/><img alt="University of Waterloo" class="footer_img" src="/img/waterloo.png"/><img alt="York University" class="footer_img" src="/img/york.png"/></section><section class="copyright">CC BY 2.0 2026 Archives Unleashed Project</section></footer></div></body></html>
