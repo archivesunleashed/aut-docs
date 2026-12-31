@@ -31,7 +31,7 @@ function Help(props) {
       title: 'Join the community',
     },
     {
-      content: "[Find out what's new with this project](https://news.archivesunleashed.org/)",
+      content: "[Find out what's new with this project](https://medium.com/archives-unleashed)",
       title: 'Stay up to date',
     },
   ];

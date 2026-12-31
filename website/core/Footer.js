@@ -71,7 +71,7 @@ class Footer extends React.Component {
           </div>
           <div>
             <h5>More</h5>
-            <a href="https://news.archivesunleashed.org/">Project News</a>
+            <a href="https://medium.com/archives-unleashed">Project News</a>
             <a href="https://github.com/archivesunleashed/aut">GitHub</a>
             <a
               href="https://twitter.com/unleasharchives"

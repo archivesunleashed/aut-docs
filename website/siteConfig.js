@@ -40,7 +40,7 @@ const siteConfig = {
       href: 'https://github.com/archivesunleashed/aut', label: 'GitHub'
     },
     {
-      href: 'https://news.archivesunleashed.org/', label: 'News'
+      href: 'https://medium.com/archives-unleashed', label: 'News'
     },
   ],
 
